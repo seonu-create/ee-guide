@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전자공학 전공 첫걸음 (공개본 v5)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">본문 바로가기</a>
+
+  <main id="mainContent" class="container">
+    <header class="top-header">
+      <div>
+        <div class="badge">AX CLASS / WEEK 05 · 공개본 v5</div>
+        <h1>전자공학 전공 첫걸음</h1>
+      </div>
+      <nav aria-label="페이지 이동">
+        <a href="./about.html" class="btn nav-link">서비스 안내</a>
+      </nav>
+    </header>
+
+    <p class="intro">
+      전자공학과 입문생이 기초 자료를 검색·분류·입력하고, 현재 브라우저 저장과 JSON 백업·복구를 안전하게 점검하는 정적 웹페이지입니다.
+    </p>
+
+    <section class="panel" aria-label="저장과 백업">
+      <h2>저장과 백업 (명시적 수동 저장)</h2>
+      <p id="storageStatus" class="storage-status warn" role="status" aria-live="polite"></p>
+      <p id="storageError" class="feedback error" role="alert"></p>
+
+      <div class="row-wrap">
+        <button id="saveBrowserBtn" type="button" class="btn btn-primary">브라우저 저장</button>
+        <button id="downloadBackupBtn" type="button" class="btn">JSON 백업 내려받기</button>
+        <button id="downloadCorruptedBtn" type="button" class="btn hidden">읽지 못한 원문 내려받기</button>
+        <button id="deleteStorageBtn" type="button" class="btn btn-danger">이 실습의 저장 자료 삭제</button>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="simulateFailCheck" type="checkbox" />
+        <span>모의 저장 용량 오류 재현 (실제 저장 공간을 채우지 않고 저장 실패 흐름만 시험)</span>
+      </label>
+
+      <p class="sub-note">
+        브라우저 저장은 현재 주소(오리진)의 이 브라우저 프로필에만 적용되며 다른 기기와 자동 동기화되지 않습니다. 가상 자료만 사용하세요.
+      </p>
+    </section>
+
+    <section class="panel" aria-label="백업 검사와 복구">
+      <h2>백업 검사와 복구 (미리보기 후 전체 교체)</h2>
+      <p class="sub-note" style="margin-bottom:10px;">
+        파일을 선택해도 현재 목록은 즉시 바뀌지 않습니다. 100 KiB 이하, 최대 200건의 수업용 JSON 파일만 검사합니다.
+      </p>
+      <div class="field">
+        <label for="backupFileInput">검사할 JSON 백업 파일 선택</label>
+        <input id="backupFileInput" type="file" accept=".json,application/json" />
+      </div>
+      <p id="importMessage" class="feedback" role="alert"></p>
+
+      <div id="previewBox" class="preview-box hidden" aria-live="polite">
+        <p id="previewSummary" style="margin:0 0 6px; font-weight:bold;"></p>
+        <ul id="previewList" class="preview-list"></ul>
+        <label class="checkbox-row">
+          <input id="confirmReplaceCheck" type="checkbox" />
+          <span>현재 목록 전체를 파일 내용으로 교체한다는 점을 확인했습니다.</span>
+        </label>
+        <div class="row-wrap">
+          <button id="applyBackupBtn" type="button" class="btn btn-primary" disabled>미리보기 적용</button>
+          <button id="cancelBackupBtn" type="button" class="btn">미리보기 취소</button>
+        </div>
+      </div>
+
+      <div class="row-wrap" style="margin-top:10px;">
+        <button id="undoRestoreBtn" type="button" class="btn" disabled>직전 복원 되돌리기</button>
+      </div>
+      <p class="sub-note">
+        적용·되돌리기는 현재 화면 목록만 바꿉니다. 새로고침 후에도 유지하려면 별도로 ‘브라우저 저장’을 눌러 주세요.
+      </p>
+    </section>
+
+    <h2>전공 자료 검색·분류</h2>
+    <section class="controls" aria-label="검색 및 분류 조건">
+      <form id="searchForm" class="search-form">
+        <label for="searchInput">제목·설명 검색</label>
+        <input id="searchInput" type="text" placeholder="예: 회로, 안전, 공정, MOSFET" />
+        <button type="submit" class="btn btn-primary">검색</button>
+      </form>
+
+      <div class="row-wrap" role="group" aria-label="분류 선택">
+        <button type="button" class="btn filter-btn" data-cat="all" aria-pressed="true">전체</button>
+        <button type="button" class="btn filter-btn" data-cat="circuit" aria-pressed="false">회로·소자</button>
+        <button type="button" class="btn filter-btn" data-cat="measurement" aria-pressed="false">계측·실험</button>
+        <button type="button" class="btn filter-btn" data-cat="semiconductor" aria-pressed="false">반도체 공정</button>
+        <button type="button" id="resetFilters" class="btn">조건 초기화</button>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+    <div id="guideList" class="list" aria-label="검색 결과 목록"></div>
+
+    <section class="detail-box" aria-live="polite">
+      <p id="detail">자료를 골라 주세요.</p>
+      <p id="checkedAt" class="checked-at">정보 확인일: 자료를 골라 주세요.</p>
+    </section>
+    <button id="closeDetail" class="btn" type="button">상세 닫기</button>
+
+    <section class="panel" aria-label="가상 자료 입력">
+      <h2>가상 자료 추가 (추가 후 저장 확인 필요)</h2>
+      <p class="sub-note" style="margin-bottom:10px;">
+        수업용 가상 자료만 입력하세요. 추가 후 새로고침해도 유지하려면 ‘브라우저 저장’ 또는 ‘JSON 백업 내려받기’를 실행하세요.
+      </p>
+      <p id="formFeedback" class="feedback" role="alert"></p>
+      <form id="addForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="newTitle">자료 제목 (필수, 1~40자)</label>
+          <input id="newTitle" type="text" aria-describedby="titleError" placeholder="예: [가상] 디지털 논리회로 기초" />
+          <p id="titleError" class="error-text"></p>
+        </div>
+
+        <div class="field">
+          <label for="newCategory">분류 (필수)</label>
+          <select id="newCategory" aria-describedby="categoryError">
+            <option value="circuit">회로·소자</option>
+            <option value="measurement">계측·실험</option>
+            <option value="semiconductor">반도체 공정</option>
+          </select>
+          <p id="categoryError" class="error-text"></p>
+        </div>
+
+        <div class="field">
+          <label for="newDesc">설명 (선택, 120자 이내)</label>
+          <textarea id="newDesc" rows="2" aria-describedby="descError" placeholder="비워 두면 '설명 없음'으로 표시됩니다."></textarea>
+          <p id="descError" class="error-text"></p>
+        </div>
+
+        <div class="row-wrap">
+          <button type="submit" class="btn btn-primary">자료 추가</button>
+          <button type="button" id="cancelAdd" class="btn">입력 취소</button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="notice">
+      <p>표시된 항목은 모두 수업용 가상 자료이며 실제 공식 교육과정·안전 매뉴얼을 대체하지 않습니다. 자세한 기준은 <a href="./about.html">서비스 안내</a>에서 확인하세요.</p>
+      <p>개인의 이름·학번·전화번호·현재 위치·비밀 키·검색 이력을 수집하거나 외부 서버로 전송하지 않습니다.</p>
+    </footer>
+  </main>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogDesc">
+    <h2 id="deleteDialogTitle" style="margin-top:0;">이 실습의 브라우저 저장 자료를 삭제할까요?</h2>
+    <p id="deleteDialogDesc" style="font-size:14px;">
+      현재 화면의 목록과 내려받은 JSON 파일은 유지됩니다. 저장 키(<code>ax-vibe-w5:ee-guide:v1</code>)의 브라우저 저장 자료만 삭제됩니다.
+    </p>
+    <div class="row-wrap" style="margin-top:16px;">
+      <button id="cancelDeleteBtn" type="button" class="btn">취소하고 돌아가기</button>
+      <button id="confirmDeleteBtn" type="button" class="btn btn-danger">이 저장 키만 삭제</button>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
